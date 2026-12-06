@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tonight — Swipe Into Your Evening</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            night: '#070510',
+            cardDark: '#120C20',
+            deepPurple: '#4C1D95',
+            neonPink: '#EC4899',
+            warmGold: '#FBBF24',
+          },
+          boxShadow: {
+            glowPink: '0 0 28px rgba(236, 72, 153, 0.45)',
+            glowPurple: '0 0 32px rgba(76, 29, 149, 0.55)',
+            glowGold: '0 0 22px rgba(251, 191, 36, 0.4)',
+            cardGlass: '0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 1px 1px rgba(236, 72, 153, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       BASE & STARRY NIGHT SKY BACKGROUND
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #070510;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Ambient deep starry cosmos backdrop outside mobile frame */
+    .cosmos-bg {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(76, 29, 149, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(236, 72, 153, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 75% 15%, rgba(251, 191, 36, 0.12) 0%, transparent 35%),
+        #070510;
+    }
+
+    /* App inner gradient diagonal glow */
+    .app-sky-gradient {
+      background:
+        linear-gradient(145deg, rgba(7, 5, 16, 0.96) 0%, rgba(28, 13, 56, 0.92) 48%, rgba(76, 29, 149, 0.55) 78%, rgba(236, 72, 153, 0.34) 100%),
+        #070510;
+    }
+
+    /* Twinkling stars */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    .star-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      pointer-events: none;
+      animation: twinkle var(--dur, 3.5s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Floating moon emblem animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(18, 12, 32, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(236, 72, 153, 0.24);
+    }
+
+    .glass-card-surface {
+      background: linear-gradient(180deg, rgba(18, 12, 32, 0.88) 0%, rgba(12, 8, 24, 0.97) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(236, 72, 153, 0.34);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 24px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Custom Scrollbar for inner scrollable sheets */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Budget Range Slider */
+    input[type="range"].tonight-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4C1D95 0%, #EC4899 55%, #FBBF24 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].tonight-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #EC4899;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.85), 0 0 6px rgba(251, 191, 36, 0.8);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].tonight-slider::-webkit-slider-thumb:active {
+      transform: scale(1.16);
+      cursor: grabbing;
+    }
+
+    input[type="range"].tonight-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #EC4899;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.85);
+      cursor: grab;
+    }
+
+    /* Swipe Card Interaction States */
+    .swipe-card {
+      touch-action: none;
+      user-select: none;
+      will-change: transform, opacity;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .swipe-card.dragging {
+      transition: none !important;
+      cursor: grabbing;
+    }
+
+    /* Confetti burst animation */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(520px) rotate(720deg) scale(0.6); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: 0;
+      pointer-events: none;
+      animation: confettiFall var(--fall-dur, 2.4s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Pulse ring for match avatars */
+    @keyframes ringPulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .avatar-pulse-ring {
+      animation: ringPulse 2s infinite;
+    }
+  </style>
+</head>
+<body class="cosmos-bg flex items-center justify-center min-h-[100dvh] w-full">
+
+  <!-- Ambient Outer Starfield Container (Desktop Frame Surround) -->
+  <div id="outer-starfield" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- ========================================================================
+       MOBILE PHONE VIEWPORT FRAME (Centered on Desktop, Full-Screen on Mobile)
+       ======================================================================== -->
+  <main id="app-frame"
+        class="relative z-10 w-full h-[100dvh] md:w-[420px] md:h-[850px] md:max-h-[94dvh] md:rounded-[44px] md:border-[5px] md:border-purple-900/60 md:shadow-[0_0_90px_rgba(236,72,153,0.28),0_25px_70px_rgba(0,0,0,0.92)] app-sky-gradient flex flex-col overflow-hidden">
+
+    <!-- Inner Starry Sky Particles -->
+    <div id="inner-starfield" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Subtle Desktop Notch Accent -->
+    <div class="hidden md:flex justify-center pt-2.5 pb-0.5 z-20 shrink-0">
+      <div class="w-24 h-1.5 rounded-full bg-white/15"></div>
+    </div>
+
+    <!-- ======================================================================
+         TOP BRAND HEADER & 4-VIEW NAVIGATION PILLS
+         ====================================================================== -->
+    <header class="relative z-20 px-4 pt-3 pb-2 flex items-center justify-between shrink-0">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('splash')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-deepPurple via-neonPink to-warmGold p-[1.5px] shadow-glowPink">
+          <div class="w-full h-full rounded-[14px] bg-[#0B0718] flex items-center justify-center">
+            <!-- Glowing Crescent Moon & Stars SVG -->
+            <svg class="w-5 h-5 text-warmGold drop-shadow-[0_0_8px_rgba(251,191,36,0.85)]" viewBox="0 0 24 24" fill="none">
+              <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" fill="url(#moonGrad)" />
+              <circle cx="17.5" cy="5.5" r="1.2" fill="#FBBF24" />
+              <circle cx="20.5" cy="9" r="0.85" fill="#EC4899" />
+              <path d="M14.5 3.5L15 4.7L16.2 5.2L15 5.7L14.5 6.9L14 5.7L12.8 5.2L14 4.7L14.5 3.5Z" fill="#FFF" />
+              <defs>
+                <linearGradient id="moonGrad" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FBBF24" />
+                  <stop offset="0.55" stop-color="#EC4899" />
+                  <stop offset="1" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="text-left">
+          <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-pink-100 to-amber-200 bg-clip-text text-transparent">
+            Tonight
+          </span>
+        </div>
+      </button>
+
+      <!-- Active Mode & Match Pill -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="navigateTo('matches')"
+                id="header-session-pill"
+                class="px-2.5 py-1.5 rounded-full glass-panel text-xs font-semibold text-pink-200 flex items-center gap-1.5 hover:border-pink-400/60 transition">
+          <span id="header-mode-dot" class="w-2 h-2 rounded-full bg-neonPink animate-pulse"></span>
+          <span id="header-mode-label">Couple Mode</span>
+          <span id="header-match-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-neonPink text-white text-[10px] font-bold">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN VIEWPORT CONTAINER (4 SCREENS)
+         ====================================================================== -->
+    <div id="screens-wrapper" class="relative z-10 flex-1 overflow-hidden flex flex-col">
+
+      <!-- ====================================================================
+           SCREEN 1: SPLASH / MODE SELECTOR
+           ==================================================================== -->
+      <section id="screen-splash" class="screen-view flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-4 flex flex-col justify-between">
+        <!-- Hero Emblem & Tagline -->
+        <div class="text-center pt-1 pb-2">
+          <div class="relative inline-flex items-center justify-center w-20 h-20 mb-2.5 animate-float">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-deepPurple via-neonPink to-warmGold opacity-45 blur-xl"></div>
+            <div class="relative w-18 h-18 rounded-3xl glass-panel border-pink-400/40 flex items-center justify-center p-3.5 shadow-glowPink">
+              <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                <path d="M39.5 30.8C36.8 32.1 33.7 32.8 30.5 32.8C19.2 32.8 10 23.6 10 12.3C10 9.1 10.7 6 12 3.3C6.5 6.4 2.8 12.3 2.8 19.1C2.8 29.2 11 37.4 21.1 37.4C27.9 37.4 33.8 33.7 36.9 28.2L39.5 30.8Z" fill="url(#heroMoon)" />
+                <path d="M33 7L34.4 10.6L38 12L34.4 13.4L33 17L31.6 13.4L28 12L31.6 10.6L33 7Z" fill="#FBBF24" />
+                <path d="M41 18L41.8 20.2L44 21L41.8 21.8L41 24L40.2 21.8L38 21L40.2 20.2L41 18Z" fill="#EC4899" />
+                <circle cx="24" cy="7" r="1.5" fill="#FDE68A" />
+                <defs>
+                  <linearGradient id="heroMoon" x1="4" y1="4" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FBBF24" />
+                    <stop offset="0.5" stop-color="#EC4899" />
+                    <stop offset="1" stop-color="#7C3AED" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl tracking-tight text-white">
+            Tonight
+          </h1>
+          <p class="text-sm text-pink-200/85 font-medium mt-0.5">
+            Swipe into your evening.
+          </p>
+        </div>
+
+        <!-- Hangout Mode Selector -->
+        <div class="space-y-2.5 my-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-purple-200/80">1. Who's going out?</label>
+            <span class="text-[11px] text-amber-300/90 font-medium">Istanbul Nightlife</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5" id="mode-cards-container">
+            <!-- Solo Night -->
+            <button type="button" onclick="selectMode('solo')" data-mode="solo"
+                    class="mode-option-btn glass-panel rounded-2xl p-3.5 text-left transition-all duration-200 flex items-center justify-between border border-white/10 hover:border-pink-500/50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-950/90 border border-purple-500/30 flex items-center justify-center text-lg">
+                  🌙
+                </div>
+                <div>
+                  <div class="font-display font-bold text-sm text-white flex items-center gap-2">
+                    Solo Night
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-purple-200 font-semibold">1 person</span>
+                  </div>
+                  <p class="text-xs text-slate-300/80 mt-0.5">Cozy corners, street eats & acoustic vibes</p>
+                </div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-white/25 flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-neonPink hidden"></div>
+              </div>
+            </button>
+
+            <!-- Couple Mode -->
+            <button type="button" onclick="selectMode('couple')" data-mode="couple"
+                    class="mode-option-btn glass-panel rounded-2xl p-3.5 text-left transition-all duration-200 flex items-center justify-between border border-neonPink shadow-glowPink">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-pink-950/90 border border-pink-500/40 flex items-center justify-center text-lg">
+                  🥂
+                </div>
+                <div>
+                  <div class="font-display font-bold text-sm text-white flex items-center gap-2">
+                    Couple Mode
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/25 text-pink-200 font-semibold">2 people</span>
+                  </div>
+                  <p class="text-xs text-slate-300/80 mt-0.5">Romantic rooftops, sunset walks & date spots</p>
+                </div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-neonPink flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-neonPink"></div>
+              </div>
+            </button>
+
+            <!-- Group Mode -->
+            <button type="button" onclick="selectMode('group')" data-mode="group"
+                    class="mode-option-btn glass-panel rounded-2xl p-3.5 text-left transition-all duration-200 flex items-center justify-between border border-white/10 hover:border-pink-500/50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-950/70 border border-amber-400/30 flex items-center justify-center text-lg">
+                  ✨
+                </div>
+                <div>
+                  <div class="font-display font-bold text-sm text-white flex items-center gap-2">
+                    Group Mode
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold">3–6 friends</span>
+                  </div>
+                  <p class="text-xs text-slate-300/80 mt-0.5">Shareable feasts, arcades, games & live sets</p>
+                </div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-white/25 flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-neonPink hidden"></div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Number of Stops Selector -->
+        <div class="space-y-2 my-1">
+          <label class="text-xs font-bold uppercase tracking-wider text-purple-200/80 block">2. How many stops tonight?</label>
+          <div class="grid grid-cols-3 gap-2.5" id="stops-selector">
+            <button type="button" onclick="selectStops(1)" data-stops="1"
+                    class="stop-pill-btn py-2.5 px-3 rounded-2xl glass-panel border border-white/15 font-display font-bold text-xs text-slate-200 transition-all">
+              1 Stop 📍
+            </button>
+            <button type="button" onclick="selectStops(2)" data-stops="2"
+                    class="stop-pill-btn py-2.5 px-3 rounded-2xl bg-gradient-to-r from-deepPurple to-neonPink border border-pink-400/60 font-display font-bold text-xs text-white shadow-glowPink transition-all">
+              2 Stops ✨
+            </button>
+            <button type="button" onclick="selectStops(3)" data-stops="3"
+                    class="stop-pill-btn py-2.5 px-3 rounded-2xl glass-panel border border-white/15 font-display font-bold text-xs text-slate-200 transition-all">
+              3 Stops 🔥
+            </button>
+          </div>
+        </div>
+
+        <!-- Continue CTA -->
+        <div class="pt-2">
+          <button type="button" onclick="navigateTo('taste')"
+                  class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-neonPink via-fuchsia-600 to-deepPurple text-white font-display font-bold text-sm tracking-wide shadow-glowPink hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>Customize Tonight's Mood</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 2: YOUR TASTE PROFILE
+           ==================================================================== -->
+      <section id="screen-taste" class="screen-view hidden flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-4 flex flex-col justify-between">
+        <div>
+          <div class="mb-3">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-warmGold mb-1">Taste Calibration</span>
+            <h2 class="font-display font-extrabold text-2xl leading-tight text-white">
+              What are you in the mood for tonight?
+            </h2>
+            <p class="text-xs text-slate-300/80 mt-1">
+              Pick one or more vibes. Our deck adapts live to every swipe you make.
+            </p>
+          </div>
+
+          <!-- Selectable Glowing Chips -->
+          <div id="taste-chips-grid" class="grid grid-cols-2 gap-2.5 my-3">
+            <!-- Populated dynamically via JS for clean event handling & state sync -->
+          </div>
+
+          <!-- Interactive Budget Slider -->
+          <div class="glass-panel rounded-2xl p-4 mt-3 border border-purple-500/30">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-200">Budget Per Person</span>
+              <span id="budget-tier-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-pink-500/20 text-pink-200 border border-pink-400/40">
+                Moderate (₺₺) • ~500–950 TL
+              </span>
+            </div>
+
+            <div class="py-2">
+              <input id="budget-slider" type="range" min="1" max="3" step="1" value="2"
+                     oninput="updateBudgetTier(this.value)"
+                     class="tonight-slider" aria-label="Budget Tier" />
+            </div>
+
+            <div class="flex justify-between text-[11px] font-semibold text-slate-300 mt-1">
+              <button type="button" onclick="setBudgetTier(1)" class="hover:text-white transition">Budget (₺)</button>
+              <button type="button" onclick="setBudgetTier(2)" class="hover:text-white transition">Moderate (₺₺)</button>
+              <button type="button" onclick="setBudgetTier(3)" class="hover:text-white transition">Splurge (₺₺₺)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match Count Preview & Find My Tonight CTA -->
+        <div class="pt-3 space-y-2.5">
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+            <span class="text-slate-300">Curated plans ready for your crew:</span>
+            <span id="taste-match-count" class="font-display font-bold text-warmGold">18 Plans Ready ✨</span>
+          </div>
+
+          <button type="button" onclick="applyTasteAndStartSwiping()"
+                  class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-neonPink via-purple-600 to-deepPurple text-white font-display font-bold text-sm tracking-wide shadow-glowPink hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>Find My Tonight</span>
+            <span class="text-base">✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 3: SWIPE EVENING CARDS (CORE EXPERIENCE)
+           ==================================================================== -->
+      <section id="screen-swipe" class="screen-view hidden flex-1 px-4 pt-1 pb-2 flex flex-col justify-between overflow-hidden">
+        <!-- Top Status Strip: Swipe Limit Counter & AI Taste Learning Pill -->
+        <div class="flex items-center justify-between gap-2 pb-2 shrink-0">
+          <!-- Daily Swipe Limit Counter -->
+          <button type="button" onclick="openModal('modal-unlimited')"
+                  class="px-3 py-1 rounded-full glass-panel border border-amber-400/35 flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 hover:border-amber-300 transition">
+            <span>⚡</span>
+            <span id="swipes-left-label">6 swipes left tonight</span>
+          </button>
+
+          <!-- Taste Learning Live Feedback -->
+          <div id="taste-learning-pill"
+               class="px-2.5 py-1 rounded-full bg-purple-950/80 border border-purple-400/30 text-[11px] font-medium text-purple-200 truncate max-w-[175px]">
+            🧠 Ranked for you
+          </div>
+        </div>
+
+        <!-- Card Deck Container -->
+        <div id="card-deck-stage" class="relative flex-1 w-full min-h-0 my-0.5 flex items-center justify-center">
+          <!-- Swipeable cards injected here by JS -->
+        </div>
+
+        <!-- 3 Circular Action Buttons (Red X, White i, Glowing Pink/Gold Heart) -->
+        <div class="pt-2.5 pb-1 flex items-center justify-center gap-6 shrink-0">
+          <!-- Red X (Pass) -->
+          <button type="button" onclick="triggerSwipe('left')" aria-label="Pass Plan"
+                  class="w-14 h-14 rounded-full glass-panel border-2 border-rose-500/60 text-rose-400 hover:bg-rose-500/20 hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.3)]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <!-- White "i" (Rewind / Details) -->
+          <button type="button" onclick="openCurrentCardDetails()" aria-label="Plan Details and Rewind"
+                  class="w-12 h-12 rounded-full bg-white/95 text-[#120C20] hover:bg-white hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-[0_0_22px_rgba(255,255,255,0.45)] font-display font-extrabold text-lg">
+            i
+          </button>
+
+          <!-- Glowing Pink/Gold Heart (Like) -->
+          <button type="button" onclick="triggerSwipe('right')" aria-label="Like Plan"
+                  class="w-15 h-15 w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-neonPink via-fuchsia-500 to-warmGold text-white hover:brightness-110 hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.65)]">
+            <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 4: COUPLE & GROUP MODE / "IT'S A PLAN!" HUB
+           ==================================================================== -->
+      <section id="screen-matches" class="screen-view hidden flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-4 space-y-3.5">
+        <!-- Room Sync Card -->
+        <div class="glass-panel rounded-2xl p-4 border border-pink-500/35">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-neonPink">Live Party Sync</span>
+              <h3 class="font-display font-bold text-base text-white" id="room-title-heading">Couple Mode Session</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Room <span id="room-code-display">TNT-842</span>
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-300/85 mb-3" id="room-description-text">
+            Swipe privately on the same plans. When everyone swipes right, we unlock your shared route!
+          </p>
+
+          <!-- Member Avatars Row -->
+          <div id="room-members-row" class="flex items-center justify-between gap-2 bg-black/30 rounded-xl p-2.5 border border-white/10 mb-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Action Buttons: Copy Room Link & Instant Demo Partner Match -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyRoomInviteLink()"
+                    class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+              <span>🔗</span>
+              <span id="copy-room-btn-text">Copy Room Link</span>
+            </button>
+
+            <button type="button" onclick="simulateInstantGroupMatch()"
+                    class="py-2 px-3 rounded-xl bg-gradient-to-r from-neonPink to-deepPurple text-xs font-bold text-white shadow-glowPink hover:brightness-110 flex items-center justify-center gap-1.5 transition">
+              <span>⚡</span>
+              <span>Simulate Match</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Matched / Locked-In Plans List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-display font-bold text-sm text-white">Tonight's Matched Plans</h4>
+            <span id="matches-count-label" class="text-xs text-pink-300 font-semibold">0 Matches</span>
+          </div>
+
+          <div id="matched-plans-list" class="space-y-2.5">
+            <!-- Empty state or matched plan cards rendered here -->
+          </div>
+        </div>
+
+        <!-- Also Show Your Liked Plans so user can lock in Solo plans anytime -->
+        <div id="liked-plans-section" class="hidden pt-1">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-purple-200/80 mb-2">Your Right Swipes (Waiting on Crew)</h4>
+          <div id="liked-plans-list" class="space-y-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         BOTTOM 4-TAB NAVIGATION BAR
+         ====================================================================== -->
+    <nav class="relative z-20 px-4 py-2 bg-[#090614]/95 border-t border-white/10 backdrop-blur-xl shrink-0">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" onclick="navigateTo('splash')" data-nav="splash"
+                class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-pink-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+          <span class="text-[10px] font-bold">Mode</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('taste')" data-nav="taste"
+                class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span class="text-[10px] font-bold">Taste</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('swipe')" data-nav="swipe"
+                class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+          </svg>
+          <span class="text-[10px] font-bold">Swipe</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('matches')" data-nav="matches"
+                class="nav-tab-btn relative py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          <span class="text-[10px] font-bold">Matches</span>
+          <span id="nav-match-dot" class="hidden absolute top-1.5 right-5 w-2 h-2 rounded-full bg-neonPink"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ======================================================================
+         OVERLAY 1: CELEBRATORY "IT'S A PLAN!" MATCH SCREEN
+         ====================================================================== -->
+    <div id="overlay-its-a-plan"
+         class="hidden absolute inset-0 z-50 bg-[#070510]/95 backdrop-blur-2xl flex flex-col overflow-y-auto no-scrollbar p-5">
+      <!-- Confetti Container -->
+      <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <!-- Top Close Button -->
+      <div class="relative z-10 flex justify-end">
+        <button type="button" onclick="closeItsAPlanOverlay()"
+                class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-slate-300 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- Celebratory Header -->
+      <div class="relative z-10 text-center mt-1 mb-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-warmGold text-[11px] font-bold uppercase tracking-widest mb-2">
+          ✨ Evening Locked In ✨
+        </span>
+        <h2 class="font-display font-extrabold text-3xl bg-gradient-to-r from-warmGold via-neonPink to-purple-300 bg-clip-text text-transparent">
+          It's a Plan!
+        </h2>
+        <p id="match-subtitle-text" class="text-xs text-pink-100/85 mt-1">
+          You and Maya both swiped right on tonight's route.
+        </p>
+
+        <!-- Member Avatars with Glowing Match Badge -->
+        <div id="match-avatars-stage" class="flex items-center justify-center mt-4 mb-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Matched Plan Timeline Card -->
+      <div class="relative z-10 glass-card-surface rounded-3xl p-4 mb-4">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 id="match-plan-title" class="font-display font-extrabold text-lg text-white leading-snug">
+              Cozy Rooftop Dinner & Cafe
+            </h3>
+            <div id="match-plan-meta" class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] text-pink-200">
+              <!-- Badges injected -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Stop / 3-Stop Route Timeline -->
+        <div id="match-route-timeline" class="space-y-3 mt-3 pt-3 border-t border-white/10">
+          <!-- Timeline steps injected -->
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons: Share to WhatsApp & Google Maps Directions -->
+      <div class="relative z-10 mt-auto space-y-2.5 pb-2">
+        <button type="button" onclick="shareMatchToWhatsApp()"
+                class="w-full py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-[#052e16] font-display font-extrabold text-sm shadow-[0_0_25px_rgba(37,211,102,0.45)] flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <!-- WhatsApp SVG Icon -->
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2.546 20.2a1 1 0 001.254 1.254l3.032-.892A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" />
+          </svg>
+          <span>Share to WhatsApp</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openMatchDirections()"
+                  class="py-3 px-4 rounded-full bg-gradient-to-r from-deepPurple to-neonPink text-white font-display font-bold text-xs shadow-glowPink flex items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span>🗺️</span>
+            <span>Directions</span>
+          </button>
+
+          <button type="button" onclick="closeItsAPlanOverlay()"
+                  class="py-3 px-4 rounded-full glass-panel border border-white/20 text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-white/10 transition">
+            <span>Keep Swiping</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         OVERLAY 2: PLAN DETAILS & REWIND SHEET (White "i" Button)
+         ====================================================================== -->
+    <div id="modal-details"
+         class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-md flex flex-col justify-end">
+      <div class="glass-card-surface rounded-t-[32px] p-5 max-h-[85%] overflow-y-auto no-scrollbar border-t border-pink-400/40">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-widest text-warmGold">Evening Intel & Rewind</span>
+          <button type="button" onclick="closeModal('modal-details')"
+                  class="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center text-sm">
+            ✕
+          </button>
+        </div>
+
+        <!-- Rewind Action Banner -->
+        <div id="rewind-banner" class="mb-4 p-3 rounded-2xl bg-purple-950/70 border border-purple-400/35 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white">Changed your mind?</div>
+            <div id="rewind-subtext" class="text-[11px] text-purple-200/80">Bring back the previous evening card</div>
+          </div>
+          <button type="button" id="rewind-action-btn" onclick="rewindLastSwipe()"
+                  class="px-3.5 py-2 rounded-full bg-amber-400 text-[#120C20] font-display font-extrabold text-xs shadow-glowGold hover:brightness-110 transition disabled:opacity-40 disabled:pointer-events-none">
+            ↺ Rewind
+          </button>
+        </div>
+
+        <!-- Current Card Detailed Breakdown -->
+        <div id="details-modal-content" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         OVERLAY 3: UNLOCK UNLIMITED SWIPES MODAL
+         ====================================================================== -->
+    <div id="modal-unlimited"
+         class="hidden absolute inset-0 z-40 bg-black/85 backdrop-blur-lg flex items-center justify-center p-5">
+      <div class="glass-card-surface rounded-3xl p-6 text-center max-w-sm w-full border border-amber-400/40 shadow-glowGold">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-neonPink to-warmGold flex items-center justify-center text-2xl shadow-glowPink">
+          👑
+        </div>
+        <h3 class="font-display font-extrabold text-xl text-white">Tonight+ Unlimited</h3>
+        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+          You've used your free nightly swipes! Unlock unlimited evening discovery, instant rewind, and priority rooftop drops.
+        </p>
+
+        <div class="my-4 space-y-2 text-left text-xs bg-black/35 rounded-2xl p-3.5 border border-white/10">
+          <div class="flex items-center gap-2 text-pink-100">
+            <span class="text-warmGold">✦</span> Unlimited solo, couple & group swipes
+          </div>
+          <div class="flex items-center gap-2 text-pink-100">
+            <span class="text-warmGold">✦</span> Unlimited rewinds & vibe re-ranking
+          </div>
+          <div class="flex items-center gap-2 text-pink-100">
+            <span class="text-warmGold">✦</span> Secret sunset terrace & speakeasy plans
+          </div>
+        </div>
+
+        <button type="button" onclick="unlockUnlimitedSwipes()"
+                class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-warmGold via-neonPink to-deepPurple text-white font-display font-extrabold text-sm shadow-glowPink hover:brightness-110 transition">
+          Unlock Unlimited (Free Demo Pass)
+        </button>
+
+        <button type="button" onclick="closeModal('modal-unlimited')"
+                class="mt-3 text-xs text-slate-400 hover:text-white transition">
+          Maybe later
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         GLOBAL TOAST NOTIFICATION BANNER
+         ====================================================================== -->
+    <div id="toast-banner"
+         class="pointer-events-none opacity-0 translate-y-2 transition-all duration-300 absolute bottom-16 left-4 right-4 z-50 flex justify-center">
+      <div id="toast-message"
+           class="px-4 py-2.5 rounded-full glass-panel border border-pink-400/50 text-xs font-semibold text-white shadow-glowPink text-center">
+        Copied to clipboard!
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       APPLICATION DATA & INTERACTIVE ENGINE
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. FALLBACK SVG ARTWORK GENERATOR (Zero Broken Images Guaranteed)
+       ========================================================================== */
+    function createEveningFallbackArt(vibeTitle, accentHex = '#EC4899', secondaryHex = '#4C1D95') {
+      const safeLabel = (vibeTitle || 'Tonight in Istanbul').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#070510"/>
+              <stop offset="50%" stop-color="${secondaryHex}"/>
+              <stop offset="100%" stop-color="${accentHex}"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="72%" cy="28%" r="45%">
+              <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky)"/>
+          <rect width="800" height="500" fill="url(#glow)"/>
+          <circle cx="610" cy="115" r="46" fill="#FDE68A" opacity="0.9"/>
+          <circle cx="628" cy="103" r="40" fill="${secondaryHex}"/>
+          <g fill="#090616" opacity="0.92">
+            <rect x="0" y="340" width="95" height="160"/>
+            <rect x="90" y="295" width="75" height="205"/>
+            <rect x="160" y="325" width="110" height="175"/>
+            <path d="M270 350 Q330 270 390 350 L390 500 L270 500 Z"/>
+            <rect x="385" y="310" width="95" height="190"/>
+            <rect x="475" y="275" width="85" height="225"/>
+            <rect x="555" y="320" width="120" height="180"/>
+            <rect x="670" y="290" width="130" height="210"/>
+          </g>
+          <g fill="#FBBF24" opacity="0.75">
+            <rect x="112" y="320" width="8" height="12" rx="2"/>
+            <rect x="132" y="345" width="8" height="12" rx="2"/>
+            <rect x="495" y="305" width="9" height="14" rx="2"/>
+            <rect x="520" y="330" width="9" height="14" rx="2"/>
+            <rect x="700" y="320" width="10" height="14" rx="2"/>
+          </g>
+          <text x="40" y="455" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="700" opacity="0.85">${safeLabel}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    /* ==========================================================================
+       2. SEEDED DATABASE: 25 DIVERSE LOCAL EVENING HANGOUT PLANS (ISTANBUL)
+       ========================================================================== */
+    const TASTE_CHIPS = [
+      { id: 'Street Food', icon: '🍢' },
+      { id: 'Chill Cafe', icon: '☕' },
+      { id: 'Live Music', icon: '🎵' },
+      { id: 'Dessert', icon: '🍰' },
+      { id: 'Rooftop', icon: '🌆' },
+      { id: 'Arcade', icon: '🕹️' },
+      { id: 'Scenic Walk', icon: '🌙' },
+      { id: 'Board Games', icon: '🎲' }
+    ];
+
+    const EVENING_PLANS = [
+      {
+        id: 'plan_01',
+        title: 'Cozy Karaköy Rooftop & Third-Wave Coffee',
+        modes: ['couple', 'solo'],
+        stopsCount: 2,
+        priceTL: 720,
+        budgetTier: 2,
+        vibeBadge: 'Views ✨',
+        tags: ['Rooftop', 'Chill Cafe'],
+        sponsored: 'Top Pick ✨',
+        image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+        description: 'Start with golden-hour Bosphorus views over artisan cocktails, followed by a quiet specialty pour-over tucked into Karaköy’s lantern-lit alleys.',
+        stops: [
+          {
+            name: 'Mürver Terrace Lounge',
+            neighborhood: 'Karaköy',
+            time: '7:30 PM',
+            highlight: 'Wood-fired meze & Golden Horn skyline views',
+            lat: 41.0235,
+            lng: 28.9768,
+            walkToNext: '9 min walk • 700m'
+          },
+          {
+            name: 'Karabatak Roastery & Courtyard',
+            neighborhood: 'Karaköy',
+            time: '9:00 PM',
+            highlight: 'Ivy-covered stone courtyard & cardamom flat whites',
+            lat: 41.0249,
+            lng: 28.9789,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_02',
+        title: 'Kadıköy Street Food + Live Acoustic Night',
+        modes: ['couple', 'group', 'solo'],
+        stopsCount: 2,
+        priceTL: 410,
+        budgetTier: 1,
+        vibeBadge: 'Live Music 🎵',
+        tags: ['Street Food', 'Live Music'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+        description: 'Feast on sizzling kokoreç, midye dolma, and tantuni in the bustling market before slipping into an intimate candlelit acoustic set.',
+        stops: [
+          {
+            name: 'Borsam Taşfırın & Çarşı Street Bites',
+            neighborhood: 'Kadıköy Çarşı',
+            time: '7:30 PM',
+            highlight: 'Crispy lahmacun, stuffed mussels & pickled turnip juice',
+            lat: 40.9906,
+            lng: 29.0254,
+            walkToNext: '7 min walk • 550m'
+          },
+          {
+            name: 'Karga Bar Acoustic Loft',
+            neighborhood: 'Kadife Sokak',
+            time: '8:50 PM',
+            highlight: 'Indie Anatolian acoustic sets in a vintage brick loft',
+            lat: 40.9882,
+            lng: 29.0278,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_03',
+        title: 'Moda Sunset Walk + Artisanal San Sebastian',
+        modes: ['couple', 'solo'],
+        stopsCount: 2,
+        priceTL: 360,
+        budgetTier: 1,
+        vibeBadge: 'Sweet & Scenic 🌙',
+        tags: ['Scenic Walk', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80',
+        description: 'Breathe in the Marmara sea breeze along the Moda coastal promenade and finish with warm Belgian chocolate poured over burnt cheesecake.',
+        stops: [
+          {
+            name: 'Moda Sahil Coastal Promenade',
+            neighborhood: 'Moda',
+            time: '7:15 PM',
+            highlight: 'Ferry lights across the water & relaxed seaside benches',
+            lat: 40.9801,
+            lng: 29.0245,
+            walkToNext: '11 min walk • 850m'
+          },
+          {
+            name: 'Naan Bakeshop & Chocolate Lab',
+            neighborhood: 'Moda Caddesi',
+            time: '8:30 PM',
+            highlight: 'Warm San Sebastian cheesecake & pistachio hot cocoa',
+            lat: 40.9845,
+            lng: 29.0269,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_04',
+        title: 'Galata Tower Rooftop & Jazz Vinyl Lounge',
+        modes: ['couple', 'group'],
+        stopsCount: 2,
+        priceTL: 1250,
+        budgetTier: 3,
+        vibeBadge: 'Luxury Night ✨',
+        tags: ['Rooftop', 'Live Music'],
+        sponsored: 'Sponsored • Partner',
+        image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        description: 'Dine eye-to-eye with the illuminated Galata Tower before descending into an underground velvet jazz & vinyl listening room.',
+        stops: [
+          {
+            name: 'Barnathan Roof Brasserie',
+            neighborhood: 'Galata',
+            time: '8:00 PM',
+            highlight: '360° panoramic Galata views & slow-braised lamb',
+            lat: 41.0257,
+            lng: 28.9739,
+            walkToNext: '6 min walk • 450m'
+          },
+          {
+            name: 'Nardis Jazz Club',
+            neighborhood: 'Kuledibi',
+            time: '9:45 PM',
+            highlight: 'Live quartet performances & signature smoked old fashioneds',
+            lat: 41.0248,
+            lng: 28.9749,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_05',
+        title: 'Beşiktaş Retro Arcade + Late-Night Waffle',
+        modes: ['group', 'couple', 'solo'],
+        stopsCount: 2,
+        priceTL: 390,
+        budgetTier: 1,
+        vibeBadge: 'Playful 🕹️',
+        tags: ['Arcade', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=900&q=80',
+        description: 'Battle your crew on 90s street-fighter cabinets, air hockey, and pinball, then refuel with loaded Ortaköy-style Belgian waffles.',
+        stops: [
+          {
+            name: 'Zap! Retro Arcade & Pinball',
+            neighborhood: 'Beşiktaş Çarşı',
+            time: '7:45 PM',
+            highlight: 'Token arcade classics, Mario Kart tournaments & neon lights',
+            lat: 41.0432,
+            lng: 29.0056,
+            walkToNext: '8 min walk • 650m'
+          },
+          {
+            name: 'Abbasağa Waffle & Crepe Bar',
+            neighborhood: 'Beşiktaş',
+            time: '9:15 PM',
+            highlight: 'Freshly pressed waffles piled with strawberries, Lotus & hazelnut',
+            lat: 41.0458,
+            lng: 29.0031,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_06',
+        title: 'Cihangir Board Game Cafe & Cozy Tea Corner',
+        modes: ['group', 'couple'],
+        stopsCount: 2,
+        priceTL: 340,
+        budgetTier: 1,
+        vibeBadge: 'Cozy Games 🎲',
+        tags: ['Board Games', 'Chill Cafe'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=900&q=80',
+        description: 'Settle into a velvet booth with 200+ tabletop games, homemade lemonade, and a tranquil neighborhood book-cafe nightcap.',
+        stops: [
+          {
+            name: 'Goblin Tabletop & Mead House',
+            neighborhood: 'Cihangir',
+            time: '7:30 PM',
+            highlight: 'Catan, Codenames & Ticket to Ride with warm spiced pretzels',
+            lat: 41.0318,
+            lng: 28.9834,
+            walkToNext: '5 min walk • 400m'
+          },
+          {
+            name: 'Smyrna Vintage Cafe',
+            neighborhood: 'Akarsu Yokuşu',
+            time: '9:45 PM',
+            highlight: 'Candlelit bohemian tables, herbal infusions & tiramisu',
+            lat: 41.0329,
+            lng: 28.9851,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_07',
+        title: 'Triple-Threat Kadıköy Crawl: Tacos, Arcade & Gelato',
+        modes: ['group', 'couple'],
+        stopsCount: 3,
+        priceTL: 620,
+        budgetTier: 2,
+        vibeBadge: 'Epic 3-Stop 🔥',
+        tags: ['Street Food', 'Arcade', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
+        description: 'The ultimate high-energy evening crawl: birria street tacos, retro arcade high-scores, and small-batch pistachio gelato.',
+        stops: [
+          {
+            name: 'Los Altos Street Taqueria',
+            neighborhood: 'Bahariye',
+            time: '7:15 PM',
+            highlight: 'Slow-cooked beef birria tacos & charred pineapple salsa',
+            lat: 40.9875,
+            lng: 29.0289,
+            walkToNext: '6 min walk • 480m'
+          },
+          {
+            name: 'Pixel Zone Arcade Lounge',
+            neighborhood: 'Moda',
+            time: '8:30 PM',
+            highlight: 'Co-op shooter booths, rhythm games & craft sodas',
+            lat: 40.9851,
+            lng: 29.0271,
+            walkToNext: '7 min walk • 520m'
+          },
+          {
+            name: 'Cremeria Milano Gelato',
+            neighborhood: 'Moda',
+            time: '9:45 PM',
+            highlight: 'Antep pistachio & dark chocolate sorbet in waffle cones',
+            lat: 40.9834,
+            lng: 29.0255,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_08',
+        title: 'Arnavutköy Bosphorus Walk & Seafood Mezze',
+        modes: ['couple', 'group'],
+        stopsCount: 2,
+        priceTL: 1380,
+        budgetTier: 3,
+        vibeBadge: 'Bosphorus ✨',
+        tags: ['Scenic Walk', 'Rooftop'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=900&q=80',
+        description: 'Stroll past historic Ottoman wooden yalı mansions along the Bosphorus straits, then ascend to a romantic seafood terrace.',
+        stops: [
+          {
+            name: 'Arnavutköy Waterfront Promenade',
+            neighborhood: 'Arnavutköy',
+            time: '7:30 PM',
+            highlight: 'Glowing Bosphorus Bridge reflections & historic pastel mansions',
+            lat: 41.0674,
+            lng: 29.0435,
+            walkToNext: '5 min walk • 380m'
+          },
+          {
+            name: 'Alexandra Terrace & Fish',
+            neighborhood: 'Arnavutköy',
+            time: '8:30 PM',
+            highlight: 'Chargrilled octopus, sea bass ceviche & rooftop cocktails',
+            lat: 41.0682,
+            lng: 29.0428,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_09',
+        title: 'Solo Sanctuary: Bookstore Cafe & Night Ferry',
+        modes: ['solo'],
+        stopsCount: 2,
+        priceTL: 260,
+        budgetTier: 1,
+        vibeBadge: 'Peaceful 🌙',
+        tags: ['Chill Cafe', 'Scenic Walk'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80',
+        description: 'Unplug with a journal and pour-over coffee in Karaköy, then catch the evening Şehir Hatları ferry across sparkling waters.',
+        stops: [
+          {
+            name: 'Minoa Bookstore & Cafe',
+            neighborhood: 'Akaretler / Karaköy',
+            time: '7:30 PM',
+            highlight: 'Floor-to-ceiling art books, quiet armchairs & cortados',
+            lat: 41.0419,
+            lng: 29.0012,
+            walkToNext: '10 min walk • 800m'
+          },
+          {
+            name: 'Beşiktaş–Kadıköy Twilight Ferry Deck',
+            neighborhood: 'Bosphorus Crossing',
+            time: '9:00 PM',
+            highlight: 'Open-air upper deck views of Maiden’s Tower & city lights',
+            lat: 41.0411,
+            lng: 29.0074,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_10',
+        title: 'Beyoğlu Rooftop Sunset & Baklava Tasting',
+        modes: ['couple', 'solo', 'group'],
+        stopsCount: 2,
+        priceTL: 690,
+        budgetTier: 2,
+        vibeBadge: 'Sweet Views 🌆',
+        tags: ['Rooftop', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=900&q=80',
+        description: 'Sip botanical spritzes high above İstiklal Avenue before indulging in warm Gaziantep katmer and clotted cream.',
+        stops: [
+          {
+            name: '360 Istanbul Sky Lounge',
+            neighborhood: 'Beyoğlu',
+            time: '7:45 PM',
+            highlight: 'Sweeping skyline views from Hagia Sophia to the Bosphorus',
+            lat: 41.0335,
+            lng: 28.9776,
+            walkToNext: '8 min walk • 620m'
+          },
+          {
+            name: 'Karaköy Güllüoğlu & Katmer House',
+            neighborhood: 'Beyoğlu',
+            time: '9:15 PM',
+            highlight: 'Crisp pistachio katmer, warm havuç dilimi & Turkish tea',
+            lat: 41.0302,
+            lng: 28.9751,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_11',
+        title: 'One-Stop Wonder: Bomonti Live Indie & Craft Kitchen',
+        modes: ['group', 'couple', 'solo'],
+        stopsCount: 1,
+        priceTL: 580,
+        budgetTier: 2,
+        vibeBadge: 'All-In-One 🎵',
+        tags: ['Live Music', 'Street Food'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80',
+        description: 'No walking required—settle into a historic brick brewery courtyard with gourmet smash burgers and live indie sets all night.',
+        stops: [
+          {
+            name: 'Babylon & The Populist Courtyard',
+            neighborhood: 'Bomonti',
+            time: '8:00 PM',
+            highlight: 'Smoked brisket sliders, wood-fired flatbreads & live stage',
+            lat: 41.0592,
+            lng: 28.9784,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_12',
+        title: 'One-Stop Date: Candlelit Bosphorus Rooftop Supper',
+        modes: ['couple'],
+        stopsCount: 1,
+        priceTL: 1450,
+        budgetTier: 3,
+        vibeBadge: 'Romantic 🥂',
+        tags: ['Rooftop', 'Chill Cafe'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+        description: 'An unhurried, intimate evening at a glass-walled rooftop conservatory overlooking the illuminated bridge and waterfront.',
+        stops: [
+          {
+            name: 'Vogue Restaurant & Sky Bar',
+            neighborhood: 'Akaretler',
+            time: '8:15 PM',
+            highlight: 'Truffle risotto, sushi bar & panoramic Bosphorus terrace',
+            lat: 41.0415,
+            lng: 28.9998,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_13',
+        title: 'One-Stop Solo Escape: Vinyl Listening Espresso Bar',
+        modes: ['solo'],
+        stopsCount: 1,
+        priceTL: 240,
+        budgetTier: 1,
+        vibeBadge: 'Hi-Fi Chill ☕',
+        tags: ['Chill Cafe', 'Live Music'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+        description: 'Lose track of time with analog tube-amp vinyl warmth, single-origin Ethiopian filter coffee, and warm lemon olive-oil cake.',
+        stops: [
+          {
+            name: 'analogues & beans Listening Room',
+            neighborhood: 'Moda',
+            time: '8:00 PM',
+            highlight: 'Curated ambient & jazz LPs, V60 brews & cozy window seats',
+            lat: 40.9841,
+            lng: 29.0262,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_14',
+        title: 'One-Stop Group Night: Board Games, Burgers & Shakes',
+        modes: ['group'],
+        stopsCount: 1,
+        priceTL: 430,
+        budgetTier: 1,
+        vibeBadge: 'Squad Night 🎲',
+        tags: ['Board Games', 'Street Food'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80',
+        description: 'Claim a huge wooden table for 5 hours of strategy games, double-smashed burgers, loaded curly fries, and Oreo milkshakes.',
+        stops: [
+          {
+            name: 'Meeple & Burger Club',
+            neighborhood: 'Kadıköy',
+            time: '7:30 PM',
+            highlight: '350+ board games, game-guru hosts & smash burger baskets',
+            lat: 40.9889,
+            lng: 29.0282,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_15',
+        title: 'Grand Date Night: Scenic Walk, Rooftop & Midnight Dessert',
+        modes: ['couple'],
+        stopsCount: 3,
+        priceTL: 1180,
+        budgetTier: 3,
+        vibeBadge: '3-Stop Magic ✨',
+        tags: ['Scenic Walk', 'Rooftop', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80',
+        description: 'A cinematic 3-act evening through Bebek and Rumelihisarı: moonlit water walk, candlelit rooftop dining, and artisanal profiteroles.',
+        stops: [
+          {
+            name: 'Bebek Park & Bosphorus Bay Walk',
+            neighborhood: 'Bebek',
+            time: '7:15 PM',
+            highlight: 'Yacht harbor twilight stroll under weeping willows',
+            lat: 41.0768,
+            lng: 29.0442,
+            walkToNext: '8 min walk • 600m'
+          },
+          {
+            name: 'Lucca Style Rooftop Conservatory',
+            neighborhood: 'Bebek',
+            time: '8:20 PM',
+            highlight: 'Signature mandarin cocktails & wood-fired Mediterranean plates',
+            lat: 41.0789,
+            lng: 29.0451,
+            walkToNext: '6 min walk • 450m'
+          },
+          {
+            name: 'Baylan Patisserie Cup Griye',
+            neighborhood: 'Bebek',
+            time: '10:00 PM',
+            highlight: 'Legendary caramel-almond ice cream sundae & espresso',
+            lat: 41.0775,
+            lng: 29.0448,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_16',
+        title: 'Nişantaşı Cafe Hop, Live Sax & Tiramisu',
+        modes: ['couple', 'group'],
+        stopsCount: 3,
+        priceTL: 840,
+        budgetTier: 2,
+        vibeBadge: 'Chic 3-Stop 🎷',
+        tags: ['Chill Cafe', 'Live Music', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=900&q=80',
+        description: 'Wander tree-lined Abdi İpekçi boutiques, sip espresso martinis to live saxophone, and share tableside mascarpone tiramisu.',
+        stops: [
+          {
+            name: 'Petra Roasting Co. Topağacı',
+            neighborhood: 'Nişantaşı',
+            time: '7:15 PM',
+            highlight: 'Velvety cortados & cardamom buns on a leafy corner',
+            lat: 41.0504,
+            lng: 28.9945,
+            walkToNext: '9 min walk • 720m'
+          },
+          {
+            name: 'Bova & Corner Saxophone Lounge',
+            neighborhood: 'Nişantaşı',
+            time: '8:30 PM',
+            highlight: 'Soulful live brass & acoustic grooves in a warm lounge',
+            lat: 41.0488,
+            lng: 28.9918,
+            walkToNext: '5 min walk • 390m'
+          },
+          {
+            name: 'Dolce Bakery & Tiramisu Bar',
+            neighborhood: 'Teşvikiye',
+            time: '10:00 PM',
+            highlight: 'Classic Italian espresso tiramisu & pistachio cannoli',
+            lat: 41.0496,
+            lng: 28.9932,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_17',
+        title: 'Balat Lantern Walk, Street Börek & Courtyard Tea',
+        modes: ['solo', 'couple', 'group'],
+        stopsCount: 3,
+        priceTL: 310,
+        budgetTier: 1,
+        vibeBadge: 'Hidden Gem 🏮',
+        tags: ['Scenic Walk', 'Street Food', 'Chill Cafe'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=900&q=80',
+        description: 'Explore Balat’s colorful cobblestone hills at dusk, grab flaky wood-baked börek, and unwind in an antique-filled courtyard.',
+        stops: [
+          {
+            name: 'Merdivenli Yokuş & Phanar Cobblestones',
+            neighborhood: 'Balat',
+            time: '7:00 PM',
+            highlight: 'Historic bay-window houses glowing under warm streetlamps',
+            lat: 41.0315,
+            lng: 28.9488,
+            walkToNext: '6 min walk • 450m'
+          },
+          {
+            name: 'Forno Balat Stone-Oven Street Kitchen',
+            neighborhood: 'Balat',
+            time: '8:00 PM',
+            highlight: 'Crispy cheese & spinach börek + spiced lahmacun',
+            lat: 41.0324,
+            lng: 28.9499,
+            walkToNext: '4 min walk • 320m'
+          },
+          {
+            name: 'Cumbalı Kahve Antique Courtyard',
+            neighborhood: 'Balat',
+            time: '9:15 PM',
+            highlight: 'Sand-brewed Turkish coffee & homemade sour cherry cake',
+            lat: 41.0319,
+            lng: 28.9508,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_18',
+        title: 'Squad Quest: Arcade, Board Games & Late Street Ramen',
+        modes: ['group'],
+        stopsCount: 3,
+        priceTL: 670,
+        budgetTier: 2,
+        vibeBadge: 'Ultimate Crew 🕹️',
+        tags: ['Arcade', 'Board Games', 'Street Food'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+        description: 'Three epic stops in Kadıköy: co-op arcade battles, a round of fast-paced party card games, and steaming bowls of Tokyo-style ramen.',
+        stops: [
+          {
+            name: 'Overdrive Neon Arcade',
+            neighborhood: 'Kadıköy',
+            time: '7:15 PM',
+            highlight: '4-player pac-man battle, basketball hoops & rhythm cabinets',
+            lat: 40.9895,
+            lng: 29.0268,
+            walkToNext: '7 min walk • 540m'
+          },
+          {
+            name: 'Tavern & Dice Board Game Loft',
+            neighborhood: 'Moda',
+            time: '8:30 PM',
+            highlight: 'Quick social deduction & party games with craft ginger beer',
+            lat: 40.9869,
+            lng: 29.0279,
+            walkToNext: '6 min walk • 480m'
+          },
+          {
+            name: 'Miso & Noodle Late-Night Bar',
+            neighborhood: 'Bahariye',
+            time: '9:50 PM',
+            highlight: 'Rich spicy miso ramen, crispy gyoza & matcha mochi',
+            lat: 40.9881,
+            lng: 29.0294,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_19',
+        title: 'Solo Night: Street Dumplings, Indie Film Cafe & Walk',
+        modes: ['solo'],
+        stopsCount: 3,
+        priceTL: 380,
+        budgetTier: 1,
+        vibeBadge: 'Main Character 🎬',
+        tags: ['Street Food', 'Chill Cafe', 'Scenic Walk'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80',
+        description: 'Treat yourself to handmade mantı dumplings, an art-house espresso bar in Galata, and a breezy walk across Galata Bridge.',
+        stops: [
+          {
+            name: 'Sabırtaşı & Galata Mantı Corner',
+            neighborhood: 'Beyoğlu',
+            time: '7:15 PM',
+            highlight: 'Crispy stuffed içli köfte & garlic-yogurt Anatolian mantı',
+            lat: 41.0321,
+            lng: 28.9768,
+            walkToNext: '9 min walk • 700m'
+          },
+          {
+            name: 'Federal Coffee Art-House',
+            neighborhood: 'Galata',
+            time: '8:20 PM',
+            highlight: 'Cozy corner table, flat white & dark chocolate brownie',
+            lat: 41.0262,
+            lng: 28.9742,
+            walkToNext: '10 min walk • 820m'
+          },
+          {
+            name: 'Galata Bridge Golden Horn Walk',
+            neighborhood: 'Karaköy–Eminönü',
+            time: '9:35 PM',
+            highlight: 'Illuminated mosque silhouettes & anglers along the water',
+            lat: 41.0201,
+            lng: 28.9732,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_20',
+        title: 'Karaköy Arcade & Rooftop Craft Cocktails',
+        modes: ['group', 'couple'],
+        stopsCount: 2,
+        priceTL: 790,
+        budgetTier: 2,
+        vibeBadge: 'Neon & Sky 🌆',
+        tags: ['Arcade', 'Rooftop'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=900&q=80',
+        description: 'Warm up with friendly arcade competition before taking the elevator up to an open-air rooftop DJ lounge.',
+        stops: [
+          {
+            name: 'Joystick Social Club',
+            neighborhood: 'Karaköy',
+            time: '7:45 PM',
+            highlight: 'Retro consoles, foosball & neon photo booths',
+            lat: 41.0241,
+            lng: 28.9772,
+            walkToNext: '6 min walk • 460m'
+          },
+          {
+            name: 'Finn Rooftop & Sky Deck',
+            neighborhood: 'Karaköy',
+            time: '9:15 PM',
+            highlight: 'Melodic deep house sets & passionfruit mezcal cocktails',
+            lat: 41.0252,
+            lng: 28.9794,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_21',
+        title: 'Ortaköy Kumpir Street Feast & Bosphorus Walk',
+        modes: ['couple', 'group', 'solo'],
+        stopsCount: 2,
+        priceTL: 320,
+        budgetTier: 1,
+        vibeBadge: 'Classic Night 🌉',
+        tags: ['Street Food', 'Scenic Walk'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=900&q=80',
+        description: 'Grab a loaded baked kumpir right by the water and stroll beneath the glowing Bosphorus Bridge at Ortaköy Square.',
+        stops: [
+          {
+            name: 'Ortaköy Kumpir & Börek Alley',
+            neighborhood: 'Ortaköy',
+            time: '7:30 PM',
+            highlight: 'Whipped butter-cheese baked potato loaded with 12 toppings',
+            lat: 41.0479,
+            lng: 29.0265,
+            walkToNext: '4 min walk • 300m'
+          },
+          {
+            name: 'Ortaköy Mosque Pier & Waterside',
+            neighborhood: 'Ortaköy',
+            time: '8:30 PM',
+            highlight: 'Iconic waterfront baroque mosque right under the bridge lights',
+            lat: 41.0472,
+            lng: 29.0271,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_22',
+        title: 'Board Games & Artisanal Profiterole Night',
+        modes: ['couple', 'group'],
+        stopsCount: 2,
+        priceTL: 440,
+        budgetTier: 1,
+        vibeBadge: 'Sweet Strategy 🎲',
+        tags: ['Board Games', 'Dessert'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=900&q=80',
+        description: 'Challenge each other to Azul or Splendor over iced lattes, then celebrate the winner with dark-chocolate profiteroles.',
+        stops: [
+          {
+            name: 'Da Vinci Board Game Cafe',
+            neighborhood: 'Beşiktaş',
+            time: '7:30 PM',
+            highlight: 'Cozy wooden booths, strategy classics & iced berry teas',
+            lat: 41.0442,
+            lng: 29.0041,
+            walkToNext: '7 min walk • 550m'
+          },
+          {
+            name: 'İnci Profiterol & Choux Studio',
+            neighborhood: 'Beşiktaş',
+            time: '9:30 PM',
+            highlight: 'Pillowy cream puffs drenched in warm bittersweet chocolate',
+            lat: 41.0428,
+            lng: 29.0062,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_23',
+        title: 'One-Stop Rooftop Sunset & Live Acoustic Lounge',
+        modes: ['couple', 'solo'],
+        stopsCount: 1,
+        priceTL: 760,
+        budgetTier: 2,
+        vibeBadge: 'Effortless ✨',
+        tags: ['Rooftop', 'Live Music'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80',
+        description: 'One unforgettable destination: watch the city lights flicker on from a heated garden rooftop with live acoustic soul.',
+        stops: [
+          {
+            name: 'Balkon Restaurant & Acoustic Bar',
+            neighborhood: 'Asmalımescit',
+            time: '8:00 PM',
+            highlight: 'Golden Horn panorama, wood-oven pizza & live acoustic trio',
+            lat: 41.0309,
+            lng: 28.9746,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_24',
+        title: '3-Stop Live Music, Rooftop & Midnight Street Bites',
+        modes: ['group', 'couple'],
+        stopsCount: 3,
+        priceTL: 920,
+        budgetTier: 2,
+        vibeBadge: 'Night Owl 🔥',
+        tags: ['Rooftop', 'Live Music', 'Street Food'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80',
+        description: 'Start with sunset drinks up high, catch an electric live band in Asmalımescit, and wrap up with legendary wet burgers.',
+        stops: [
+          {
+            name: 'Monkey Istanbul Sunset Terrace',
+            neighborhood: 'Şişhane',
+            time: '7:30 PM',
+            highlight: 'Golden sunset beats overlooking the Haliç waterways',
+            lat: 41.0289,
+            lng: 28.9728,
+            walkToNext: '6 min walk • 480m'
+          },
+          {
+            name: 'Blind Live Music Stage',
+            neighborhood: 'Asmalımescit',
+            time: '9:00 PM',
+            highlight: 'High-energy live rock & funk band in an intimate venue',
+            lat: 41.0314,
+            lng: 28.9752,
+            walkToNext: '9 min walk • 720m'
+          },
+          {
+            name: 'Kızılkayalar Taksim Wet Burgers',
+            neighborhood: 'Taksim Square',
+            time: '10:45 PM',
+            highlight: 'Steamed garlic-tomato ıslak burgers & foamy ayran',
+            lat: 41.0365,
+            lng: 28.9851,
+            walkToNext: null
+          }
+        ]
+      },
+      {
+        id: 'plan_25',
+        title: 'One-Stop Solo & Couple: Late-Night Dessert & Tea Garden',
+        modes: ['solo', 'couple'],
+        stopsCount: 1,
+        priceTL: 290,
+        budgetTier: 1,
+        vibeBadge: 'Sweet Escape 🍰',
+        tags: ['Dessert', 'Chill Cafe'],
+        sponsored: null,
+        image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80',
+        description: 'Sink into plush velvet cushions under fairy lights for warm kunefe, pistachio soufflé, and endless tulip glasses of tea.',
+        stops: [
+          {
+            name: 'Hafız Mustafa & Fairy-Light Terrace',
+            neighborhood: 'Sirkeci / Karaköy',
+            time: '8:30 PM',
+            highlight: 'Sizzling cheese künefe, milk baklava & brewed Rize tea',
+            lat: 41.0148,
+            lng: 28.9762,
+            walkToNext: null
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       3. APPLICATION STATE & TASTE LEARNING ENGINE
+       ========================================================================== */
+    const state = {
+      currentScreen: 'splash',
+      mode: 'couple', // 'solo' | 'couple' | 'group'
+      stops: 2,       // 1 | 2 | 3
+      selectedTags: new Set(['Rooftop', 'Chill Cafe']),
+      budgetTier: 2,  // 1 = Budget (₺), 2 = Moderate (₺₺), 3 = Splurge (₺₺₺)
+      tagWeights: {
+        'Street Food': 0,
+        'Chill Cafe': 2.5,
+        'Live Music': 0,
+        'Dessert': 0,
+        'Rooftop': 2.5,
+        'Arcade': 0,
+        'Scenic Walk': 0,
+        'Board Games': 0
+      },
+      deck: [],
+      swipedIds: new Set(),
+      swipeHistory: [], // { plan, direction }
+      swipesRemaining: 6,
+      isUnlimited: false,
+      likedPlans: [],
+      matchedPlans: [],
+      activeMatchPlan: null,
+      session: {
+        roomCode: 'TNT-' + Math.floor(100 + Math.random() * 899),
+        partnerLikes: new Set(),
+        crew: []
+      }
+    };
+
+    /* ==========================================================================
+       4. INITIALIZATION & STARFIELD GENERATOR
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      generateStarfield('outer-starfield', 55);
+      generateStarfield('inner-starfield', 36);
+      checkUrlRoomParam();
+      renderTasteChips();
+      updateBudgetTier(state.budgetTier);
+      configureSessionCrew();
+      rebuildAndRankDeck();
+      renderDeck();
+      renderMatchesHub();
+      updateHeaderUI();
+
+      // Listen for cross-tab storage events so opening 2 browser tabs syncs Couple/Group swipes!
+      window.addEventListener('storage', handleCrossTabSync);
+    });
+
+    function generateStarfield(containerId, count) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star-dot';
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.setProperty('--dur', `${(Math.random() * 3 + 2.2).toFixed(1)}s`);
+        star.style.setProperty('--delay', `${(Math.random() * 3).toFixed(1)}s`);
+        if (i % 7 === 0) star.style.background = '#FBBF24';
+        if (i % 9 === 0) star.style.background = '#F472B6';
+        frag.appendChild(star);
+      }
+      container.appendChild(frag);
+    }
+
+    function checkUrlRoomParam() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/room=([A-Z0-9-]+)/i);
+      if (match && match[1]) {
+        state.session.roomCode = match[1].toUpperCase();
+      }
+    }
+
+    /* ==========================================================================
+       5. NAVIGATION & SCREEN SWITCHING (4 SCREENS)
+       ========================================================================== */
+    function navigateTo(screenName) {
+      state.currentScreen = screenName;
+
+      // Hide all screens
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update bottom nav highlight
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === screenName;
+        btn.classList.toggle('text-pink-400', isActive);
+        btn.classList.toggle('bg-white/10', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      if (screenName === 'swipe') {
+        if (state.deck.length === 0) {
+          rebuildAndRankDeck();
+        }
+        renderDeck();
+      } else if (screenName === 'matches') {
+        renderMatchesHub();
+      } else if (screenName === 'taste') {
+        updateTastePreviewCount();
+      }
+    }
+
+    /* ==========================================================================
+       6. SCREEN 1: MODE & STOPS SELECTOR
+       ========================================================================== */
+    function selectMode(mode) {
+      state.mode = mode;
+
+      // Update mode cards visual state
+      document.querySelectorAll('.mode-option-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-mode') === mode;
+        btn.classList.toggle('border-neonPink', isSelected);
+        btn.classList.toggle('shadow-glowPink', isSelected);
+        btn.classList.toggle('border-white/10', !isSelected);
+
+        const checkOuter = btn.querySelector('.mode-check');
+        const checkInner = btn.querySelector('.mode-check div');
+        if (checkOuter && checkInner) {
+          checkOuter.classList.toggle('border-neonPink', isSelected);
+          checkOuter.classList.toggle('border-white/25', !isSelected);
+          checkInner.classList.toggle('hidden', !isSelected);
+        }
+      });
+
+      configureSessionCrew();
+      updateHeaderUI();
+      updateTastePreviewCount();
+      rebuildAndRankDeck();
+    }
+
+    function selectStops(count) {
+      state.stops = Number(count);
+
+      document.querySelectorAll('.stop-pill-btn').forEach(btn => {
+        const isSelected = Number(btn.getAttribute('data-stops')) === state.stops;
+        if (isSelected) {
+          btn.className = 'stop-pill-btn py-2.5 px-3 rounded-2xl bg-gradient-to-r from-deepPurple to-neonPink border border-pink-400/60 font-display font-bold text-xs text-white shadow-glowPink transition-all';
+        } else {
+          btn.className = 'stop-pill-btn py-2.5 px-3 rounded-2xl glass-panel border border-white/15 font-display font-bold text-xs text-slate-200 transition-all';
+        }
+      });
+
+      updateTastePreviewCount();
+      rebuildAndRankDeck();
+    }
+
+    function updateHeaderUI() {
+      const modeMap = {
+        solo: 'Solo Night',
+        couple: 'Couple Mode',
+        group: 'Group Mode'
+      };
+      document.getElementById('header-mode-label').textContent = modeMap[state.mode] || 'Couple Mode';
+
+      const badge = document.getElementById('header-match-badge');
+      const navDot = document.getElementById('nav-match-dot');
+      if (state.matchedPlans.length > 0) {
+        badge.textContent = state.matchedPlans.length;
+        badge.classList.remove('hidden');
+        navDot.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        navDot.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       7. SCREEN 2: YOUR TASTE PROFILE & BUDGET SLIDER
+       ========================================================================== */
+    function renderTasteChips() {
+      const grid = document.getElementById('taste-chips-grid');
+      if (!grid) return;
+
+      grid.innerHTML = TASTE_CHIPS.map(chip => {
+        const active = state.selectedTags.has(chip.id);
+        return `
+          <button type="button" onclick="toggleTasteChip('${chip.id}')"
+                  class="py-2.5 px-3.5 rounded-2xl text-left flex items-center gap-2.5 transition-all duration-150 ${
+                    active
+                      ? 'bg-gradient-to-r from-neonPink/30 to-deepPurple/60 border border-neonPink text-white shadow-glowPink scale-[1.01]'
+                      : 'glass-panel border border-white/10 text-slate-300 hover:border-pink-400/40'
+                  }">
+            <span class="text-base">${chip.icon}</span>
+            <span class="font-display font-bold text-xs">${chip.id}</span>
+          </button>
+        `;
+      }).join('');
+
+      updateTastePreviewCount();
+    }
+
+    function toggleTasteChip(tagId) {
+      if (state.selectedTags.has(tagId)) {
+        state.selectedTags.delete(tagId);
+        state.tagWeights[tagId] = Math.max(0, (state.tagWeights[tagId] || 0) - 2.5);
+      } else {
+        state.selectedTags.add(tagId);
+        state.tagWeights[tagId] = (state.tagWeights[tagId] || 0) + 2.5;
+      }
+      renderTasteChips();
+    }
+
+    function setBudgetTier(tier) {
+      const slider = document.getElementById('budget-slider');
+      if (slider) slider.value = tier;
+      updateBudgetTier(tier);
+    }
+
+    function updateBudgetTier(val) {
+      state.budgetTier = Number(val);
+      const badge = document.getElementById('budget-tier-badge');
+      const labels = {
+        1: 'Budget (₺) • ~200–450 TL',
+        2: 'Moderate (₺₺) • ~500–950 TL',
+        3: 'Splurge (₺₺₺) • ~950–1,600 TL'
+      };
+      if (badge) badge.textContent = labels[state.budgetTier];
+      updateTastePreviewCount();
+    }
+
+    function updateTastePreviewCount() {
+      const matching = getFilteredAndRankedPlans(false);
+      const label = document.getElementById('taste-match-count');
+      if (label) {
+        label.textContent = `${matching.length} Plans Ready ✨`;
+      }
+    }
+
+    function applyTasteAndStartSwiping() {
+      // Reset swiped set if user explicitly recalibrated preferences so they get a fresh tailored deck
+      state.swipedIds.clear();
+      rebuildAndRankDeck();
+      navigateTo('swipe');
+      showToast('✨ Deck calibrated to your mood & budget!');
+    }
+
+    /* ==========================================================================
+       8. TASTE LEARNING & SMART RANKING ENGINE
+       ========================================================================== */
+    function scorePlanForUser(plan) {
+      let score = 0;
+
+      // 1. Mode compatibility bonus
+      if (plan.modes.includes(state.mode)) score += 12;
+
+      // 2. Stop count exact match bonus
+      if (plan.stopsCount === state.stops) score += 10;
+      else score -= Math.abs(plan.stopsCount - state.stops) * 3;
+
+      // 3. Budget tier proximity
+      if (plan.budgetTier === state.budgetTier) score += 8;
+      else if (Math.abs(plan.budgetTier - state.budgetTier) === 1) score += 2;
+      else score -= 4;
+
+      // 4. Learned Tag Preference Vector (dynamic weights from chips + swipes!)
+      plan.tags.forEach(tag => {
+        score += (state.tagWeights[tag] || 0) * 2.2;
+        if (state.selectedTags.has(tag)) score += 3.5;
+      });
+
+      // 5. Subtle boost for featured/sponsored local partners
+      if (plan.sponsored) score += 1.5;
+
+      return score;
+    }
+
+    function getFilteredAndRankedPlans(excludeSwiped = true) {
+      // Primary filter: Mode match
+      let candidates = EVENING_PLANS.filter(p => {
+        if (excludeSwiped && state.swipedIds.has(p.id)) return false;
+        return p.modes.includes(state.mode);
+      });
+
+      // Ensure rich variety: if user selected specific stops, prioritize exact stop count first,
+      // then append other compatible stop counts ranked by taste score so the deck never feels dry
+      const exactStops = candidates.filter(p => p.stopsCount === state.stops);
+      const otherStops = candidates.filter(p => p.stopsCount !== state.stops);
+
+      exactStops.sort((a, b) => scorePlanForUser(b) - scorePlanForUser(a));
+      otherStops.sort((a, b) => scorePlanForUser(b) - scorePlanForUser(a));
+
+      return [...exactStops, ...otherStops];
+    }
+
+    function rebuildAndRankDeck() {
+      state.deck = getFilteredAndRankedPlans(true);
+      updateTasteLearningBadge();
+    }
+
+    function updateTasteLearningBadge() {
+      const pill = document.getElementById('taste-learning-pill');
+      if (!pill) return;
+
+      // Find top weighted tag
+      let topTag = null;
+      let topVal = 0.5;
+      Object.entries(state.tagWeights).forEach(([tag, weight]) => {
+        if (weight > topVal) {
+          topVal = weight;
+          topTag = tag;
+        }
+      });
+
+      if (topTag) {
+        pill.textContent = `🧠 Boosted: ${topTag}`;
+      } else {
+        pill.textContent = '🧠 Ranked for you';
+      }
+    }
+
+    /* ==========================================================================
+       9. SCREEN 3: SWIPE CARD DECK RENDERING & DRAG GESTURES
+       ========================================================================== */
+    function renderDeck() {
+      const stage = document.getElementById('card-deck-stage');
+      if (!stage) return;
+
+      updateSwipesLeftUI();
+
+      if (state.deck.length === 0) {
+        stage.innerHTML = `
+          <div class="glass-card-surface rounded-3xl p-6 text-center max-w-xs mx-auto flex flex-col items-center justify-center">
+            <div class="text-4xl mb-3">🌙</div>
+            <h3 class="font-display font-extrabold text-lg text-white">You've explored tonight's deck!</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Refresh the deck with your newly learned taste profile or check your matched plans.
+            </p>
+            <div class="mt-4 flex flex-col gap-2 w-full">
+              <button type="button" onclick="resetSwipedDeck()"
+                      class="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-neonPink to-deepPurple text-white font-display font-bold text-xs shadow-glowPink">
+                ↺ Shuffle Fresh Evening Deck
+              </button>
+              <button type="button" onclick="navigateTo('matches')"
+                      class="w-full py-2.5 px-4 rounded-full glass-panel border border-white/15 text-pink-200 font-display font-bold text-xs">
+                View Matches (${state.matchedPlans.length})
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Render top 2 cards for realistic stacked depth
+      const visibleCards = state.deck.slice(0, 2).reverse();
+      stage.innerHTML = visibleCards.map((plan, idx) => {
+        const isTop = idx === visibleCards.length - 1;
+        const modeLabel = state.mode === 'solo' ? 'Solo Night ✨' : state.mode === 'couple' ? 'Couple Mode ♥' : 'Group Mode 🎉';
+        const budgetSymbol = '₺'.repeat(plan.budgetTier);
+        const fallbackSvg = createEveningFallbackArt(plan.title);
+
+        return `
+          <article id="${isTop ? 'active-swipe-card' : 'next-swipe-card'}"
+                   data-plan-id="${plan.id}"
+                   class="swipe-card absolute inset-0 w-full h-full rounded-[28px] glass-card-surface overflow-hidden flex flex-col ${
+                     isTop ? 'z-20 cursor-grab' : 'z-10 scale-[0.95] translate-y-2 opacity-70 pointer-events-none'
+                   }">
+
+            <!-- LIKE / NOPE Neon Stamp Overlays -->
+            <div id="stamp-like" class="opacity-0 pointer-events-none absolute top-5 left-5 z-30 px-4 py-1.5 rounded-xl border-2 border-neonPink bg-[#120C20]/85 text-neonPink font-display font-extrabold text-lg tracking-wider -rotate-12 shadow-glowPink">
+              IT'S A VIBE ♥
+            </div>
+            <div id="stamp-nope" class="opacity-0 pointer-events-none absolute top-5 right-5 z-30 px-4 py-1.5 rounded-xl border-2 border-rose-500 bg-[#120C20]/85 text-rose-400 font-display font-extrabold text-lg tracking-wider rotate-12">
+              PASS ✕
+            </div>
+
+            <!-- Top Atmospheric Evening Photo -->
+            <div class="relative h-[42%] w-full shrink-0 overflow-hidden bg-[#18102C]">
+              <img src="${plan.image}"
+                   alt="${plan.title}"
+                   onerror="this.onerror=null; this.src='${fallbackSvg}';"
+                   class="w-full h-full object-cover pointer-events-none" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#120C20] via-[#120C20]/30 to-transparent"></div>
+
+              <!-- Sponsored / Top Pick Subtle Badge -->
+              ${plan.sponsored ? `
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-amber-300/40 text-[10px] font-bold text-warmGold tracking-wide">
+                  ${plan.sponsored}
+                </div>
+              ` : ''}
+
+              <!-- Tags Overlay on Bottom-Left of Photo -->
+              <div class="absolute bottom-2.5 left-3.5 right-3.5 flex flex-wrap gap-1.5">
+                ${plan.tags.map(t => `
+                  <span class="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-semibold text-pink-100">
+                    ${t}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Card Body: Title, Metadata Pills & Multi-Stop Preview -->
+            <div class="flex-1 p-3.5 pt-2 flex flex-col justify-between min-h-0 overflow-y-auto no-scrollbar">
+              <div>
+                <h2 class="font-display font-extrabold text-[18px] leading-snug text-white">
+                  ${plan.title}
+                </h2>
+
+                <!-- 4 Key Metadata Pills -->
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/35 text-[11px] font-bold text-pink-200">
+                    ${modeLabel}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/35 text-[11px] font-bold text-purple-200">
+                    ${plan.stopsCount} ${plan.stopsCount === 1 ? 'Stop' : 'Stops'} 📍
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] font-bold text-amber-200">
+                    ~${plan.priceTL} TL ${budgetSymbol}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-slate-200">
+                    ${plan.vibeBadge}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Clean 1 / 2 / 3-Stop Itinerary Preview -->
+              <div class="mt-2.5 bg-white/[0.04] rounded-2xl p-2.5 border border-white/10 space-y-2">
+                ${plan.stops.map((stop, sIdx) => `
+                  <div class="relative">
+                    <div class="flex items-start gap-2.5">
+                      <div class="w-5 h-5 rounded-full bg-gradient-to-br from-neonPink to-deepPurple text-white font-display font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        ${sIdx + 1}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="font-display font-bold text-xs text-white truncate">${stop.name}</span>
+                          <span class="text-[11px] font-bold text-warmGold shrink-0">${stop.time}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300/85 truncate">${stop.neighborhood} • ${stop.highlight}</p>
+                      </div>
+                    </div>
+                    ${stop.walkToNext ? `
+                      <div class="ml-2.5 pl-4 py-1 mt-1 border-l border-dashed border-pink-400/40 flex items-center gap-1.5 text-[10px] font-semibold text-pink-300">
+                        <span>🚶</span>
+                        <span>${stop.walkToNext}</span>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachSwipeGestureHandlers();
+    }
+
+    function attachSwipeGestureHandlers() {
+      const card = document.getElementById('active-swipe-card');
+      if (!card) return;
+
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isDragging = false;
+
+      const stampLike = card.querySelector('#stamp-like');
+      const stampNope = card.querySelector('#stamp-nope');
+
+      const onStart = (clientX, clientY) => {
+        isDragging = true;
+        startX = clientX;
+        startY = clientY;
+        currentX = 0;
+        card.classList.add('dragging');
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        currentX = clientX - startX;
+        const deltaY = (clientY - startY) * 0.25;
+        const rotate = currentX * 0.045;
+
+        card.style.transform = `translate3d(${currentX}px, ${deltaY}px, 0) rotate(${rotate}deg)`;
+
+        const progress = Math.min(Math.abs(currentX) / 100, 1);
+        if (currentX > 15) {
+          if (stampLike) stampLike.style.opacity = progress;
+          if (stampNope) stampNope.style.opacity = 0;
+        } else if (currentX < -15) {
+          if (stampNope) stampNope.style.opacity = progress;
+          if (stampLike) stampLike.style.opacity = 0;
+        } else {
+          if (stampLike) stampLike.style.opacity = 0;
+          if (stampNope) stampNope.style.opacity = 0;
+        }
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+
+        const threshold = 95;
+        if (currentX > threshold) {
+          triggerSwipe('right');
+        } else if (currentX < -threshold) {
+          triggerSwipe('left');
+        } else {
+          // Spring back to center
+          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+          if (stampLike) stampLike.style.opacity = 0;
+          if (stampNope) stampNope.style.opacity = 0;
+        }
+      };
+
+      // Mouse Events
+      card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      // Touch Events
+      card.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchend', onEnd);
+    }
+
+    function triggerSwipe(direction) {
+      if (state.deck.length === 0) return;
+
+      // Enforce daily free swipe limit
+      if (!state.isUnlimited && state.swipesRemaining <= 0) {
+        openModal('modal-unlimited');
+        return;
+      }
+
+      const currentPlan = state.deck[0];
+      const card = document.getElementById('active-swipe-card');
+
+      // Animate card flying off screen
+      if (card) {
+        const flyX = direction === 'right' ? 480 : -480;
+        const flyRot = direction === 'right' ? 22 : -22;
+        const stamp = card.querySelector(direction === 'right' ? '#stamp-like' : '#stamp-nope');
+        if (stamp) stamp.style.opacity = 1;
+        card.style.transform = `translate3d(${flyX}px, 35px, 0) rotate(${flyRot}deg)`;
+        card.style.opacity = '0';
+      }
+
+      // Update free swipes counter
+      if (!state.isUnlimited) {
+        state.swipesRemaining = Math.max(0, state.swipesRemaining - 1);
+      }
+
+      // Record swipe & apply Taste Learning Vector updates
+      state.swipedIds.add(currentPlan.id);
+      state.swipeHistory.push({ plan: currentPlan, direction });
+
+      if (direction === 'right') {
+        // Increase weight of this card's tags
+        currentPlan.tags.forEach(tag => {
+          state.tagWeights[tag] = (state.tagWeights[tag] || 0) + 1.5;
+        });
+
+        if (!state.likedPlans.some(p => p.id === currentPlan.id)) {
+          state.likedPlans.unshift(currentPlan);
+        }
+
+        broadcastSwipeToLocalStorage(currentPlan.id);
+        handleRightSwipeMatchLogic(currentPlan);
+      } else {
+        // Lower weight of this card's tags
+        currentPlan.tags.forEach(tag => {
+          state.tagWeights[tag] = Math.max(-4, (state.tagWeights[tag] || 0) - 1.2);
+        });
+      }
+
+      // Re-rank upcoming cards based on updated preference vector
+      setTimeout(() => {
+        rebuildAndRankDeck();
+        renderDeck();
+        renderMatchesHub();
+        updateHeaderUI();
+      }, 240);
+    }
+
+    function resetSwipedDeck() {
+      state.swipedIds.clear();
+      rebuildAndRankDeck();
+      renderDeck();
+      showToast('✨ Fresh evening lineup loaded!');
+    }
+
+    function updateSwipesLeftUI() {
+      const label = document.getElementById('swipes-left-label');
+      if (!label) return;
+      if (state.isUnlimited) {
+        label.textContent = '∞ Unlimited Swipes';
+      } else {
+        label.textContent = `${state.swipesRemaining} ${state.swipesRemaining === 1 ? 'swipe' : 'swipes'} left tonight`;
+      }
+    }
+
+    function unlockUnlimitedSwipes() {
+      state.isUnlimited = true;
+      updateSwipesLeftUI();
+      closeModal('modal-unlimited');
+      showToast('👑 Tonight+ Unlimited activated!');
+    }
+
+    /* ==========================================================================
+       10. PLAN DETAILS & REWIND MODAL (White "i" Button)
+       ========================================================================== */
+    function openCurrentCardDetails() {
+      const currentPlan = state.deck[0];
+      const rewindBtn = document.getElementById('rewind-action-btn');
+      const rewindSub = document.getElementById('rewind-subtext');
+
+      if (state.swipeHistory.length > 0) {
+        const last = state.swipeHistory[state.swipeHistory.length - 1];
+        rewindBtn.disabled = false;
+        rewindSub.textContent = `Last: "${last.plan.title}" (${last.direction === 'right' ? 'Liked' : 'Passed'})`;
+      } else {
+        rewindBtn.disabled = true;
+        rewindSub.textContent = 'Swipe a card first to use Rewind';
+      }
+
+      const content = document.getElementById('details-modal-content');
+      if (!currentPlan) {
+        content.innerHTML = `<p class="text-xs text-slate-300">No active card in deck. Tap Rewind above or shuffle a fresh deck!</p>`;
+      } else {
+        const matchPct = Math.min(99, Math.max(76, Math.round(78 + scorePlanForUser(currentPlan) * 0.8)));
+        content.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+              ${matchPct}% Taste Match
+            </span>
+            <span class="text-xs font-bold text-warmGold">~${currentPlan.priceTL} TL / person</span>
+          </div>
+
+          <h3 class="font-display font-extrabold text-lg text-white">${currentPlan.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${currentPlan.description}</p>
+
+          <div class="space-y-2.5 pt-2 border-t border-white/10">
+            ${currentPlan.stops.map((s, idx) => `
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <div class="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Stop ${idx + 1}: ${s.name}</span>
+                  <span class="text-warmGold">${s.time}</span>
+                </div>
+                <div class="text-[11px] text-pink-200 mt-0.5">${s.neighborhood}</div>
+                <p class="text-[11px] text-slate-300 mt-1">${s.highlight}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      openModal('modal-details');
+    }
+
+    function rewindLastSwipe() {
+      if (state.swipeHistory.length === 0) return;
+
+      const lastEntry = state.swipeHistory.pop();
+      state.swipedIds.delete(lastEntry.plan.id);
+
+      // Put the rewound plan right back at the front of the deck
+      state.deck = [lastEntry.plan, ...state.deck.filter(p => p.id !== lastEntry.plan.id)];
+
+      closeModal('modal-details');
+      renderDeck();
+      showToast(`↺ Rewound "${lastEntry.plan.title}"`);
+    }
+
+    /* ==========================================================================
+       11. COUPLE & GROUP MATCHING ENGINE + CROSS-TAB SYNC + "IT'S A PLAN!" OVERLAY
+       ========================================================================== */
+    function configureSessionCrew() {
+      if (state.mode === 'solo') {
+        state.session.crew = [
+          { name: 'You', avatar: '😎', status: 'Planning Solo', isSelf: true }
+        ];
+      } else if (state.mode === 'couple') {
+        state.session.crew = [
+          { name: 'You', avatar: '😎', status: 'Swiping', isSelf: true },
+          { name: 'Maya', avatar: '🥰', status: 'Swiping Live', isSelf: false }
+        ];
+      } else {
+        state.session.crew = [
+          { name: 'You', avatar: '😎', status: 'Swiping', isSelf: true },
+          { name: 'Maya', avatar: '🥳', status: 'Swiping Live', isSelf: false },
+          { name: 'Kaan', avatar: '🕺', status: 'Swiping Live', isSelf: false }
+        ];
+      }
+
+      // Pre-seed partner likes on 4 compatible plans so natural swiping discovers real matches!
+      state.session.partnerLikes.clear();
+      const compatible = EVENING_PLANS.filter(p => p.modes.includes(state.mode));
+      compatible.slice(0, 5).forEach((p, idx) => {
+        if (idx % 2 === 0 || idx === 1) {
+          state.session.partnerLikes.add(p.id);
+        }
+      });
+    }
+
+    function handleRightSwipeMatchLogic(plan) {
+      if (state.mode === 'solo') {
+        // In Solo mode, offer instant lock-in toast or open It's a Plan if they want
+        addMatchedPlan(plan);
+        showToast(`♥ Saved "${plan.title}" to Tonight's Plans!`);
+        return;
+      }
+
+      // In Couple / Group mode: check if partner/group already liked this plan OR simulate partner vote
+      const alreadyLikedByCrew = state.session.partnerLikes.has(plan.id);
+      const secondLikeAutoMatch = state.likedPlans.length >= 2 && state.matchedPlans.length === 0;
+
+      if (alreadyLikedByCrew || secondLikeAutoMatch) {
+        addMatchedPlan(plan);
+        setTimeout(() => {
+          triggerItsAPlanCelebration(plan);
+        }, 320);
+      } else {
+        const partnerName = state.mode === 'couple' ? 'Maya' : 'Maya & Kaan';
+        showToast(`♥ Liked! Waiting on ${partnerName}...`);
+      }
+    }
+
+    function simulateInstantGroupMatch() {
+      // Pick the top liked plan or top deck plan and simulate everyone swiping right!
+      const candidate = state.likedPlans[0] || state.deck[0] || EVENING_PLANS[0];
+      if (!candidate) return;
+
+      if (!state.likedPlans.some(p => p.id === candidate.id)) {
+        state.likedPlans.unshift(candidate);
+      }
+      state.session.partnerLikes.add(candidate.id);
+      addMatchedPlan(candidate);
+      renderMatchesHub();
+      updateHeaderUI();
+      triggerItsAPlanCelebration(candidate);
+    }
+
+    function addMatchedPlan(plan) {
+      if (!state.matchedPlans.some(p => p.id === plan.id)) {
+        state.matchedPlans.unshift(plan);
+      }
+    }
+
+    // Cross-tab localStorage sync for real multi-tab Couple/Group demo
+    function broadcastSwipeToLocalStorage(planId) {
+      try {
+        const key = `tonight_room_${state.session.roomCode}`;
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!existing.includes(planId)) {
+          existing.push(planId);
+          localStorage.setItem(key, JSON.stringify(existing));
+        }
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed environments
+      }
+    }
+
+    function handleCrossTabSync(event) {
+      if (!event.key || !event.key.startsWith('tonight_room_')) return;
+      try {
+        const syncedIds = JSON.parse(event.newValue || '[]');
+        syncedIds.forEach(id => {
+          state.session.partnerLikes.add(id);
+          const matched = state.likedPlans.find(p => p.id === id);
+          if (matched && !state.matchedPlans.some(m => m.id === id)) {
+            addMatchedPlan(matched);
+            renderMatchesHub();
+            updateHeaderUI();
+            triggerItsAPlanCelebration(matched);
+          }
+        });
+      } catch (e) {
+        // Ignore parse errors
+      }
+    }
+
+    function triggerItsAPlanCelebration(plan) {
+      state.activeMatchPlan = plan;
+      const overlay = document.getElementById('overlay-its-a-plan');
+      if (!overlay) return;
+
+      // Update subtitle based on mode
+      const sub = document.getElementById('match-subtitle-text');
+      if (state.mode === 'solo') {
+        sub.textContent = 'Your solo evening itinerary is ready to roll.';
+      } else if (state.mode === 'couple') {
+        sub.textContent = 'You and Maya both swiped right on tonight’s route!';
+      } else {
+        sub.textContent = 'You, Maya & Kaan all matched on tonight’s group route!';
+      }
+
+      // Render member avatars with central heart/handshake match badge
+      const avatarsStage = document.getElementById('match-avatars-stage');
+      if (state.mode === 'solo') {
+        avatarsStage.innerHTML = `
+          <div class="relative flex items-center justify-center">
+            <div class="absolute w-16 h-16 rounded-full bg-neonPink/40 avatar-pulse-ring"></div>
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-deepPurple to-neonPink p-0.5 shadow-glowPink">
+              <div class="w-full h-full rounded-full bg-[#120C20] flex items-center justify-center text-2xl">😎</div>
+            </div>
+          </div>
+        `;
+      } else {
+        avatarsStage.innerHTML = `
+          <div class="flex items-center justify-center -space-x-2">
+            ${state.session.crew.map((member, idx) => `
+              <div class="relative z-${10 + idx} w-14 h-14 rounded-full bg-gradient-to-tr from-warmGold via-neonPink to-deepPurple p-0.5 shadow-glowPink">
+                <div class="w-full h-full rounded-full bg-[#120C20] flex items-center justify-center text-2xl">
+                  ${member.avatar}
+                </div>
+              </div>
+            `).join('')}
+            <div class="relative z-30 -ml-3 w-10 h-10 rounded-full bg-gradient-to-r from-neonPink to-warmGold text-white flex items-center justify-center text-base shadow-glowGold border-2 border-[#070510]">
+              🤝
+            </div>
+          </div>
+        `;
+      }
+
+      // Plan title & metadata pills
+      document.getElementById('match-plan-title').textContent = plan.title;
+      document.getElementById('match-plan-meta').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/35 font-bold">${plan.stopsCount} Stops 📍</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 font-bold">~${plan.priceTL} TL / person</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">${plan.vibeBadge}</span>
+      `;
+
+      // Render multi-stop route timeline
+      document.getElementById('match-route-timeline').innerHTML = plan.stops.map((stop, idx) => `
+        <div>
+          <div class="flex items-start gap-3">
+            <div class="w-6 h-6 rounded-full bg-gradient-to-r from-neonPink to-warmGold text-[#070510] font-display font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${idx + 1}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-sm text-white">${stop.name}</span>
+                <span class="text-xs font-extrabold text-warmGold">${stop.time}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">${stop.neighborhood} • ${stop.highlight}</p>
+            </div>
+          </div>
+          ${stop.walkToNext ? `
+            <div class="ml-3 pl-5 py-1.5 my-1 border-l-2 border-dashed border-pink-400/45 text-[11px] font-semibold text-pink-300 flex items-center gap-1.5">
+              <span>🚶</span>
+              <span>${stop.walkToNext}</span>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      overlay.classList.remove('hidden');
+      spawnConfettiBurst();
+    }
+
+    function closeItsAPlanOverlay() {
+      const overlay = document.getElementById('overlay-its-a-plan');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function spawnConfettiBurst() {
+      const container = document.getElementById('confetti-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const colors = ['#EC4899', '#FBBF24', '#A855F7', '#34D399', '#FFFFFF'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.width = `${Math.floor(Math.random() * 7 + 5)}px`;
+        piece.style.height = `${Math.floor(Math.random() * 10 + 6)}px`;
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty('--fall-dur', `${(Math.random() * 1.6 + 1.6).toFixed(2)}s`);
+        piece.style.animationDelay = `${(Math.random() * 0.35).toFixed(2)}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    /* ==========================================================================
+       12. SCREEN 4: MATCHES HUB, WHATSAPP SHARE & GOOGLE MAPS DIRECTIONS
+       ========================================================================== */
+    function renderMatchesHub() {
+      const heading = document.getElementById('room-title-heading');
+      const desc = document.getElementById('room-description-text');
+      const codeEl = document.getElementById('room-code-display');
+      const membersRow = document.getElementById('room-members-row');
+
+      if (codeEl) codeEl.textContent = state.session.roomCode;
+
+      if (state.mode === 'solo') {
+        heading.textContent = 'Solo Night Planner';
+        desc.textContent = 'Every right swipe is saved to your personal evening lineup. Tap any plan to view directions or share.';
+      } else if (state.mode === 'couple') {
+        heading.textContent = 'Couple Mode Sync (2 People)';
+        desc.textContent = 'Swipe privately on the same candidate plans. Mutual likes unlock your shared date route!';
+      } else {
+        heading.textContent = 'Group Mode Sync (3–6 Friends)';
+        desc.textContent = 'Share your room code or test live crew swipes. Unanimous favorites unlock automatically!';
+      }
+
+      if (membersRow) {
+        membersRow.innerHTML = state.session.crew.map(m => `
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-deepPurple to-neonPink flex items-center justify-center text-sm">
+              ${m.avatar}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white">${m.name}</div>
+              <div class="text-[10px] text-emerald-300">${m.status}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Matched Plans
+      const listEl = document.getElementById('matched-plans-list');
+      const countEl = document.getElementById('matches-count-label');
+      countEl.textContent = `${state.matchedPlans.length} ${state.matchedPlans.length === 1 ? 'Plan' : 'Plans'}`;
+
+      if (state.matchedPlans.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-panel rounded-2xl p-5 text-center border border-white/10">
+            <div class="text-2xl mb-1.5">✨</div>
+            <p class="text-xs font-semibold text-white">No mutual matches yet</p>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Swipe right on evening plans in the Swipe tab or tap "Simulate Match" above to preview "It's a Plan!"
+            </p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.matchedPlans.map(plan => `
+          <div class="glass-panel rounded-2xl p-3.5 border border-pink-400/35 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-warmGold">Matched Route • ${plan.stopsCount} Stops</span>
+                <h4 class="font-display font-bold text-sm text-white mt-0.5">${plan.title}</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 text-[11px] font-bold shrink-0">
+                ~${plan.priceTL} TL
+              </span>
+            </div>
+
+            <div class="text-[11px] text-slate-300 space-y-1">
+              ${plan.stops.map((s, idx) => `
+                <div><span class="text-warmGold font-bold">${idx + 1}. ${s.time}</span> — ${s.name} (${s.neighborhood})</div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" onclick="openSavedMatchOverlay('${plan.id}')"
+                      class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-white transition">
+                View Plan
+              </button>
+              <button type="button" onclick="shareSpecificPlanToWhatsApp('${plan.id}')"
+                      class="py-2 px-2 rounded-xl bg-[#25D366]/20 border border-[#25D366]/40 text-[11px] font-bold text-emerald-300 hover:bg-[#25D366]/30 transition">
+                WhatsApp
+              </button>
+              <button type="button" onclick="openSpecificPlanDirections('${plan.id}')"
+                      class="py-2 px-2 rounded-xl bg-pink-500/25 border border-pink-400/40 text-[11px] font-bold text-pink-200 hover:bg-pink-500/35 transition">
+                Directions
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Right-Swiped plans waiting on crew (in Couple/Group mode)
+      const waitingPlans = state.likedPlans.filter(p => !state.matchedPlans.some(m => m.id === p.id));
+      const likedSec = document.getElementById('liked-plans-section');
+      const likedList = document.getElementById('liked-plans-list');
+      if (waitingPlans.length > 0 && state.mode !== 'solo') {
+        likedSec.classList.remove('hidden');
+        likedList.innerHTML = waitingPlans.map(p => `
+          <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2 border border-white/10">
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs text-white truncate">${p.title}</div>
+              <div class="text-[10px] text-slate-400">${p.stopsCount} Stops • ~${p.priceTL} TL</div>
+            </div>
+            <button type="button" onclick="forceMatchPlan('${p.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-pink-500/25 text-pink-200 text-[10px] font-bold shrink-0 hover:bg-pink-500/40">
+              Sync Match
+            </button>
+          </div>
+        `).join('');
+      } else {
+        likedSec.classList.add('hidden');
+      }
+    }
+
+    function openSavedMatchOverlay(planId) {
+      const plan = EVENING_PLANS.find(p => p.id === planId);
+      if (plan) triggerItsAPlanCelebration(plan);
+    }
+
+    function forceMatchPlan(planId) {
+      const plan = EVENING_PLANS.find(p => p.id === planId);
+      if (!plan) return;
+      state.session.partnerLikes.add(plan.id);
+      addMatchedPlan(plan);
+      renderMatchesHub();
+      updateHeaderUI();
+      triggerItsAPlanCelebration(plan);
+    }
+
+    function copyRoomInviteLink() {
+      const inviteUrl = `${window.location.origin}${window.location.pathname}#room=${state.session.roomCode}`;
+      const inviteText = `Join my Tonight evening room (${state.session.roomCode}) so we can swipe on tonight's plans together: ${inviteUrl}`;
+      copyTextToClipboard(inviteText);
+
+      const btnText = document.getElementById('copy-room-btn-text');
+      if (btnText) {
+        btnText.textContent = 'Copied!';
+        setTimeout(() => { btnText.textContent = 'Copy Room Link'; }, 2000);
+      }
+      showToast(`🔗 Room ${state.session.roomCode} link copied!`);
+    }
+
+    function buildWhatsAppMessage(plan) {
+      const lines = [
+        `🌙 *TONIGHT — It's a Plan!* ✨`,
+        `*${plan.title}*`,
+        `Est. Budget: ~${plan.priceTL} TL / person`,
+        ``
+      ];
+
+      plan.stops.forEach((s, idx) => {
+        lines.push(`*Stop ${idx + 1} (${s.time}):* ${s.name} — ${s.neighborhood}`);
+        lines.push(`   _${s.highlight}_`);
+        if (s.walkToNext) {
+          lines.push(`   🚶 ${s.walkToNext}`);
+        }
+      });
+
+      lines.push(``);
+      lines.push(`Planned on Tonight 🥂`);
+      return lines.join('\n');
+    }
+
+    function shareMatchToWhatsApp() {
+      if (!state.activeMatchPlan) return;
+      shareSpecificPlanToWhatsApp(state.activeMatchPlan.id);
+    }
+
+    function shareSpecificPlanToWhatsApp(planId) {
+      const plan = EVENING_PLANS.find(p => p.id === planId);
+      if (!plan) return;
+
+      const msg = buildWhatsAppMessage(plan);
+      copyTextToClipboard(msg);
+      showToast('📋 Itinerary copied & opening WhatsApp...');
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function openMatchDirections() {
+      if (!state.activeMatchPlan) return;
+      openSpecificPlanDirections(state.activeMatchPlan.id);
+    }
+
+    function openSpecificPlanDirections(planId) {
+      const plan = EVENING_PLANS.find(p => p.id === planId);
+      if (!plan || !plan.stops || plan.stops.length === 0) return;
+
+      const first = plan.stops[0];
+      const last = plan.stops[plan.stops.length - 1];
+
+      let mapsUrl = '';
+      if (plan.stops.length === 1) {
+        mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(first.name + ' ' + first.neighborhood + ' Istanbul')}`;
+      } else {
+        const origin = `${first.lat},${first.lng}`;
+        const destination = `${last.lat},${last.lng}`;
+        const middleStops = plan.stops.slice(1, -1).map(s => `${s.lat},${s.lng}`).join('|');
+        mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=walking`;
+        if (middleStops) {
+          mapsUrl += `&waypoints=${encodeURIComponent(middleStops)}`;
+        }
+      }
+
+      showToast('🗺️ Opening multi-stop walking route...');
+      window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ==========================================================================
+       13. UTILITY HELPERS: MODALS, TOASTS & IFRAME-SAFE CLIPBOARD
+       ========================================================================== */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const banner = document.getElementById('toast-banner');
+      const msg = document.getElementById('toast-message');
+      if (!banner || !msg) return;
+
+      msg.textContent = text;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Fallback ignored cleanly
+      }
+      document.body.removeChild(textarea);
+    }
+  </script>
+</body>
+</html>
